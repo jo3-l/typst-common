@@ -56,15 +56,21 @@
     ignored-equation-labels: (qedhere,), // <qedhere> is a dummy label; don't number it
   )
 
+  // section and term are optional: leave out whatever isn't given
+  let section-term = (
+    if section != none [Section #leftpad-num(section, width: 3)],
+    term,
+  ).filter(x => x != none)
+  let header-lines = (
+    course,
+    if section-term.len() > 0 { section-term.join[, ] },
+    [#kind #num],
+  ).filter(x => x != none)
+
   set page(header: {
     set align(right)
     set text(size: 10pt)
-    let section-part = if section != none {
-      [Section #leftpad-num(section, width: 3), ]
-    } else {
-      []
-    }
-    [#course \ #section-part#term \ #kind #num]
+    header-lines.join(linebreak())
     place(line(length: 100%, stroke: 0.5pt + black), dy: 6pt)
   })
 
