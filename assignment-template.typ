@@ -16,9 +16,20 @@
     kind: "jliu/plainthm",
     supplement: variant,
     outlined: false,
-  )[
-    *#variant #{ context counter(figure.where(kind: "jliu/plainthm")).get().at(0) }.* _#{ body }_
-  ]
+    context {
+      let heading = [#variant #counter(figure.where(kind: "jliu/plainthm")).get().at(0).]
+      if target() == "html" {
+        // _body_ would put the body's paragraphs in the heading's <p>, which is invalid HTML.
+        html.elem("div", attrs: (style: "font-style: italic"), {
+          html.elem("strong", attrs: (style: "font-style: normal"), heading)
+          [ ]
+          body
+        })
+      } else [
+        *#heading* _#{ body }_
+      ]
+    },
+  )
 }
 
 #let proposition = plainthm.with(variant: "Proposition")

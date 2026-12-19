@@ -2,7 +2,13 @@
 #import marginalia: note as margin-note
 #import zebraw: zebraw
 
-#let indented(body) = pad(left: 2em, top: .5em, bottom: .5em, right: 2em, body)
+// HTML export drops pad and rect, contents included, so indented and boxed use
+// styled divs there.
+#let indented(body) = context if target() == "html" {
+  html.elem("div", attrs: (style: "margin: .5em 2em"), body)
+} else {
+  pad(left: 2em, top: .5em, bottom: .5em, right: 2em, body)
+}
 
 #let colored-math(display: true, fill: none, body) = text(fill: fill, if display { [$ #body $] } else { [$#body$] })
 #let mblue = colored-math.with(fill: color.rgb("#0000FB"))
@@ -15,11 +21,18 @@
   [TODO: #note]
 })
 
-#let boxed(display: true, body) = context if display {
+#let boxed(display: true, body) = context {
   // Don't use $ body $; package intextual messes with display equations.
-  rect($std.math.display(body)$, inset: (top: 8pt, bottom: 8pt))
-} else {
-  rect($#body$)
+  let equation = if display { $std.math.display(body)$ } else { $#body$ }
+  if target() == "html" {
+    let padding = if display { "8pt 5pt" } else { "5pt" }
+    let style = "width: fit-content; max-width: 100%; overflow-x: auto; margin: .5em 0; border: 1px solid; padding: " + padding
+    html.elem("div", attrs: (style: style), equation)
+  } else if display {
+    rect(equation, inset: (top: 8pt, bottom: 8pt))
+  } else {
+    rect(equation)
+  }
 }
 
 // dots
